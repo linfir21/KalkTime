@@ -1,73 +1,77 @@
-# React + TypeScript + Vite
+# KalcTime
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Офлайн PWA-калькулятор времени на русском языке. Предназначен для арифметики с временными интервалами: сложение и вычитание часов и минут, суммирование списков времён, конвертация в десятичные часы (для табелей и расчёта оплаты).
 
-Currently, two official plugins are available:
+**Демо:** https://linfir21.github.io/KalkTime/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Возможности
 
-## React Compiler
+- **Калькулятор** — выражения вида `1:50 + 3:40 − 0:25`, умножение и деление на число, экранная и физическая клавиатура, история вычислений (хранится локально, до 50 записей).
+- **Сумма** — суммирование списка времён: вставьте значения через пробел, с новой строки или через `;`. Минус перед временем вычитает его. Результат можно скопировать одним нажатием.
+- **Конвертер** — перевод времени в десятичные часы и обратно: `5:30` → `5,5 ч` и наоборот.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Число без двоеточия в выражениях считается минутами. Поддерживаются секунды (`ч:мм:сс`) и отрицательные значения.
 
-## Expanding the ESLint configuration
+## Технологии
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- React 19 + TypeScript, сборка Vite 7
+- Tailwind CSS 3.4 + компоненты shadcn/ui (Radix UI)
+- PWA: собственный service worker (network-first), работает полностью офлайн
+- Шрифты Manrope и IBM Plex Mono подключены локально
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Требования
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- Node.js 20 или новее
+- npm 10+
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Установка и запуск
+
+```bash
+# установка зависимостей (один раз)
+npm install
+
+# режим разработки — http://localhost:3000
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Основные команды
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Команда           | Действие                                          |
+| ----------------- | ------------------------------------------------- |
+| `npm run dev`     | Dev-сервер Vite с горячей перезагрузкой (порт 3000) |
+| `npm run build`   | Продакшн-сборка в папку `dist/` (`tsc -b && vite build`) |
+| `npm run preview` | Локальный просмотр собранной версии               |
+| `npm run lint`    | Проверка кода ESLint                              |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+> Service worker (офлайн-режим) работает только в продакшн-сборке — в dev-режиме он отключён.
+
+## Структура проекта
+
 ```
+src/
+├── main.tsx              Точка входа, регистрация service worker
+├── App.tsx               Роутер
+├── pages/
+│   └── Home.tsx          Каркас приложения: шапка, вкладки, нижняя навигация
+├── sections/             Вкладки:
+│   ├── CalculatorTab.tsx   Калькулятор с клавиатурой и историей
+│   ├── SumListTab.tsx      Суммирование списка времён
+│   └── ConverterTab.tsx    Конвертер время ↔ десятичные часы
+├── lib/
+│   └── time.ts           Ядро: парсер и вычислитель временных выражений
+├── components/ui/        Компоненты shadcn/ui
+└── index.css             Тема оформления (CSS-переменные)
+public/
+├── sw.js                 Service worker (офлайн-кеш)
+└── manifest.webmanifest  PWA-манифест
+```
+
+## Деплой на GitHub Pages
+
+Проект публикуется автоматически через GitHub Actions (`.github/workflows/deploy.yml`):
+
+1. При каждом пуше в ветку `main` workflow собирает проект (`npm ci` + `npm run build`) и публикует папку `dist/` на GitHub Pages.
+2. Для работы в настройках репозитория должно быть выбрано: **Settings → Pages → Source → GitHub Actions**.
+3. Сайт доступен по адресу `https://<логин>.github.io/<имя-репозитория>/`.
+
+Ручной деплой не требуется — достаточно `git push` в `main`.
