@@ -23,7 +23,7 @@ export default function SumListTab() {
   return (
     <div className="flex h-full flex-col gap-4 px-4 pb-4 pt-4">
       <p className="text-sm leading-relaxed text-[var(--muted-fg)]">
-        Введите или вставьте время — в строчку через пробел или столбиком, как удобно.
+        Введите или вставьте времена — в строчку через пробел или столбиком, как удобно.
         Минус перед временем вычитает его. Число без двоеточия считается минутами.
       </p>
 
