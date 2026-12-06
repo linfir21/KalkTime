@@ -1,0 +1,61 @@
+@import '@fontsource/manrope/400.css';
+@import '@fontsource/manrope/500.css';
+@import '@fontsource/manrope/600.css';
+@import '@fontsource/manrope/700.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+@import '@fontsource/ibm-plex-mono/600.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Тёплая тёмная тема, янтарный акцент */
+    --bg: hsl(30 8% 7%);
+    --fg: hsl(40 20% 95%);
+    --surface: hsl(30 7% 11%);
+    --key: hsl(30 6% 14%);
+    --key-hover: hsl(30 6% 18%);
+    --key-op: hsl(36 20% 16%);
+    --key-op-hover: hsl(36 22% 20%);
+    --accent: hsl(38 92% 55%);
+    --accent-hover: hsl(38 92% 62%);
+    --accent-fg: hsl(30 12% 10%);
+    --muted-fg: hsl(35 8% 62%);
+    --border: hsl(30 6% 18%);
+    --danger: hsl(8 80% 65%);
+    --danger-bg: hsl(8 40% 15%);
+  }
+
+  * {
+    @apply border-[var(--border)];
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: 'Manrope', system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .font-mono {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
