@@ -35,6 +35,7 @@ const KEYS: { label: string; value: string; kind: 'digit' | 'op' | 'action'; spa
   { label: '=', value: '=', kind: 'action' },
   { label: '0', value: '0', kind: 'digit' },
   { label: ':', value: ':', kind: 'digit' },
+  { label: '.', value: '.', kind: 'digit' },
 ]
 
 export default function CalculatorTab() {
@@ -90,6 +91,11 @@ export default function CalculatorTab() {
         if (/[+−×÷\-]/.test(value) && /[+−×÷\-]$/.test(base)) return base.slice(0, -1) + value
         // Двоеточие не в начале и не после оператора/двоеточия
         if (value === ':' && (/[:+−×÷\-]$/.test(base) || base === '')) return base
+        // Точка — только в числе без двоеточия и не более одной
+        if (value === '.') {
+          const currentToken = base.match(/[^+−×÷\-]*$/)?.[0] ?? ''
+          if (currentToken === '' || currentToken.includes('.') || currentToken.includes(':')) return base
+        }
         return next
       })
     },
@@ -157,6 +163,7 @@ export default function CalculatorTab() {
         <Key k={KEYS[15]} onPress={press} className="row-span-2" tall />
         <Key k={KEYS[16]} onPress={press} />
         <Key k={KEYS[17]} onPress={press} />
+        <Key k={KEYS[18]} onPress={press} />
       </div>
 
       {/* Панель истории */}

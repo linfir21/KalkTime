@@ -59,43 +59,41 @@ export function evaluate(raw: string): EvalResult {
 
   const first = parseOperand(tokens[0], false)
   if (!first) return { ok: false, error: `Не понимаю «${tokens[0]}»` }
-  let acc: Operand = { seconds: negateFirst ? -first.seconds : first.seconds, isTime: first.isTime }
+  // Результат всегда время; числа без двоеточия в + и − — это минуты.
+  let seconds = negateFirst ? -first.seconds : first.seconds
 
   for (let i = 1; i < tokens.length; i += 2) {
     const op = tokens[i]
     const rightTok = tokens[i + 1]
-    const asNumber = op === '×' || op === '÷'
-    const right = parseOperand(rightTok, asNumber && acc.isTime)
+    // Для × и ÷ правый операнд — обычное число (множитель/делитель), не время
+    const right = parseOperand(rightTok, op === '×' || op === '÷')
     if (!right) {
       return {
         ok: false,
-        error: asNumber
-          ? `После ${op} нужно число без двоеточия`
-          : `Не понимаю «${rightTok}»`,
+        error:
+          op === '×' || op === '÷'
+            ? `После ${op} нужно число без двоеточия`
+            : `Не понимаю «${rightTok}»`,
       }
     }
     switch (op) {
       case '+':
-        acc = { seconds: acc.seconds + right.seconds, isTime: true }
+        seconds += right.seconds
         break
       case '-':
-        acc = { seconds: acc.seconds - right.seconds, isTime: true }
+        seconds -= right.seconds
         break
       case '×':
-        acc = { seconds: acc.seconds * (right.isTime ? right.seconds / 60 : right.seconds), isTime: acc.isTime }
+        seconds *= right.seconds
         break
-      case '÷': {
-        const divisor = right.isTime ? right.seconds / 60 : right.seconds
-        if (divisor === 0) return { ok: false, error: 'Деление на ноль' }
-        acc = { seconds: acc.seconds / divisor, isTime: acc.isTime }
+      case '÷':
+        if (right.seconds === 0) return { ok: false, error: 'Деление на ноль' }
+        seconds /= right.seconds
         break
-      }
     }
   }
 
-  return acc.isTime
-    ? { ok: true, kind: 'time', seconds: acc.seconds, value: acc.seconds }
-    : { ok: true, kind: 'number', seconds: acc.seconds, value: acc.seconds / 60 }
+  return { ok: true, kind: 'time', seconds, value: seconds }
 }
 
 export function formatTime(totalSeconds: number): string {
